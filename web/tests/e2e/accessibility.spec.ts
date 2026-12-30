@@ -13,6 +13,7 @@ const routes = [
   "/e/dept.sheriff/?fy=2026",
   "/methodology/",
   "/about/",
+  "/new-spending/",
   "/corrections/",
   "/downloads/",
   "/search/?q=deputies",

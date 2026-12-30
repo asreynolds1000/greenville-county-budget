@@ -12,6 +12,7 @@
 - [Methodology and coverage](https://gcdata.alexreynolds.com/methodology/): what is covered, what is not, and how figures are sourced.
 - [Download the data](https://gcdata.alexreynolds.com/downloads/): CSV files with source, page, status and notes on every row.
 - [Compare years](https://gcdata.alexreynolds.com/compare/)
+- [Where did all the new spending go?](https://gcdata.alexreynolds.com/new-spending/): how much of the increase since FY2006 went to higher prices, more people and public safety. Includes our own calculations and estimates.
 - [Search](https://gcdata.alexreynolds.com/search/)
 - [Property-tax estimate](https://gcdata.alexreynolds.com/property-tax/): how a 2025 property-tax bill divides among taxing entities.
 

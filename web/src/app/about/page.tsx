@@ -44,6 +44,12 @@ export default function AboutPage() {
           The county&rsquo;s official documents govern; this site transcribes them. Every figure
           names the document and printed page it came from so readers can check the work.
         </p>
+        <p className="mt-4 leading-relaxed text-ink">
+          One page works differently.{" "}
+          <Link href="/new-spending/" className="text-accent underline decoration-dotted underline-offset-2">Where did all the new spending go?</Link>{" "}
+          explains what 20 years of county spending figures add up to. It uses our own calculations
+          and estimates, along with sources beyond county documents, and links to each one.
+        </p>
       </section>
 
       <section className="mt-12 border-t border-hairline pt-8">
