@@ -11,8 +11,10 @@ import "./story.css";
 export const metadata: Metadata = {
   title: "Where did all the new spending go?",
   description:
-    "Greenville County spends about $201 million more a year on everyday services than in FY2006. See how much went to higher prices, more people and public safety, and why roads waited.",
+    "A comparison of Greenville County's audited spending on everyday services in FY2006 and FY2026, with estimates of how much of the increase reflects higher prices and a larger population.",
   alternates: { canonical: "/new-spending/" },
+  // A draft behind a password (server/storyGate.ts). Nothing on the site links to it.
+  robots: { index: false, follow: false },
 };
 
 /** The story's text, charts and sources. Static and written by us, so it is safe to set as HTML. */
@@ -26,7 +28,7 @@ export default function NewSpendingPage() {
       </p>
       <div id="new-spending-story" dangerouslySetInnerHTML={{ __html: story }} />
       <p className="src story-end">
-        Published December 2026. This page includes our own calculations and estimates.{" "}
+        Draft for review, December 2026. This page includes our own calculations and estimates.{" "}
         <ReportErrorLink pagePath="/new-spending/">Report an error</ReportErrorLink>
       </p>
       <StoryMotion />

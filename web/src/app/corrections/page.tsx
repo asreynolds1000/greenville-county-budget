@@ -39,7 +39,7 @@ export default function CorrectionsPage() {
         Corrections
       </h1>
       <p className="mt-6 text-lg leading-relaxed text-ink">
-        Every figure on the budget pages is transcribed from a county document, and the document
+        Every figure on this site is transcribed from a county document, and the document
         governs. If a number here does not match the source it cites, the number here is
         wrong and will be corrected.
       </p>

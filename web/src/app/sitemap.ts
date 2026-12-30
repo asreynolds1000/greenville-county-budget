@@ -15,7 +15,7 @@ export const dynamic = "force-static";
  * clock would be a fiction that also broke the build's byte-identical output.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticPaths = ["/", "/compare/", "/property-tax/", "/new-spending/", "/services/roads/", "/services/parks/", "/about/", "/methodology/", "/corrections/", "/downloads/"];
+  const staticPaths = ["/", "/compare/", "/property-tax/", "/services/roads/", "/services/parks/", "/about/", "/methodology/", "/corrections/", "/downloads/"];
   const entries: MetadataRoute.Sitemap = staticPaths.map((path) => ({
     url: `${SITE_URL}${path}`,
   }));

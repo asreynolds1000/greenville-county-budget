@@ -67,7 +67,6 @@ export default function Home() {
           <p className="mt-3 text-sm leading-relaxed text-ink-secondary">Compare services across years, or see the difference between the General Fund’s final budget and its audited spending.</p>
           <ul className="mt-2 text-sm text-accent underline underline-offset-4">
             <li><Link className="inline-flex min-h-11 items-center" href={`/e/budget.total/?fy=${latestYear}#change-over-time`}>How has the budget changed?</Link></li>
-            <li><Link className="inline-flex min-h-11 items-center" href="/new-spending/">Where did all the new spending go? →</Link></li>
             <li><Link className="inline-flex min-h-11 items-center" href="/compare/">Which services grew most? →</Link></li>
             <li><Link className="inline-flex min-h-11 items-center" href={`/e/fund.general/?fy=${latestActualYear}`}>What was actually spent in FY{latestActualYear}? →</Link></li>
           </ul>
