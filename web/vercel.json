@@ -4,10 +4,6 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "out",
-  "proxy": {
-    "entrypoint": "server/storyGate.js",
-    "matcher": ["/new-spending", "/new-spending.:ext", "/new-spending/:path*"]
-  },
   "functions": {
     "api/property-record.mjs": {
       "maxDuration": 15
