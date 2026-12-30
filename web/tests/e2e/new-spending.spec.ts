@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 const PATH = "/new-spending/";
@@ -37,4 +38,47 @@ test("the slider and charts work after arriving from the home page", async ({ pa
   await page.waitForURL(PATH);
   await page.getByRole("button", { name: "Show the answer" }).click();
   await expect(page.locator("#ans")).toHaveText(/about 13¢ was left/);
+});
+
+test("every chart appears on a short, zoomed screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 256 });
+  await page.goto(PATH);
+  await expect(page.locator(".story .wait").first()).toBeAttached();
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < height; y += 120) {
+    await page.evaluate((top) => scrollTo(0, top), y);
+    await page.waitForTimeout(20);
+  }
+  await expect(page.locator(".story .wait")).toHaveCount(0);
+});
+
+test("print shows every chart, source list and table, then closes them again", async ({ page }) => {
+  await page.goto(PATH);
+  await expect(page.locator(".story .wait").first()).toBeAttached();
+  await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
+  await expect(page.locator(".story .wait")).toHaveCount(0);
+  await expect(page.locator(".story details:not([open])")).toHaveCount(0);
+  await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+  await expect(page.locator(".story details[open]")).toHaveCount(0);
+});
+
+test("a chart label goes away when the reader scrolls", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto(PATH);
+  const point = page.locator(".story [data-tip]:visible").first();
+  await point.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(100);
+  await point.focus();
+  await expect(page.locator("#tip")).toHaveCSS("opacity", "1");
+  await page.evaluate(() => scrollBy(0, 300));
+  await expect(page.locator("#tip")).toHaveCSS("opacity", "0");
+});
+
+test("the opened tables and source lists are accessible on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(PATH);
+  await page.evaluate(() => document.querySelectorAll("details").forEach((el) => { el.open = true; }));
+  const { violations } = await new AxeBuilder({ page }).include("main").analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);
 });

@@ -77,19 +77,31 @@ export function StoryMotion() {
     root.querySelectorAll(".pen,.crowd,.hr,.up svg").forEach((el) => number(el, "i,circle,path"));
 
     let observer: IntersectionObserver | undefined;
+    // Low on the screen rather than mostly on it: a tall chart on a short or zoomed screen never fits.
     if (!reduced) {
       observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         entry.target.classList.remove("wait");
         observer?.unobserve(entry.target);
-      }), { threshold: 0.45 });
+      }), { rootMargin: "0px 0px -35% 0px" });
       root.querySelectorAll(".an,#nb").forEach((el) => {
         el.classList.add("wait");
         observer?.observe(el);
       });
     }
 
+    // On paper, show every chart and open every source list and table, then put the sections back.
+    let opened: HTMLDetailsElement[] = [];
+    addEventListener("beforeprint", () => {
+      root.querySelectorAll(".wait").forEach((el) => el.classList.remove("wait"));
+      opened = [...root.querySelectorAll<HTMLDetailsElement>("details:not([open])")];
+      opened.forEach((el) => { el.open = true; });
+    }, { signal });
+    addEventListener("afterprint", () => opened.forEach((el) => { el.open = false; }), { signal });
+
     const hide = () => { box.style.opacity = "0"; };
+    addEventListener("scroll", hide, { signal, passive: true });
+    addEventListener("keydown", (event) => { if (event.key === "Escape") hide(); }, { signal });
     root.querySelectorAll<HTMLElement>("[data-tip]").forEach((el) => {
       const place = (x: number, y: number) => {
         box.textContent = el.dataset.tip ?? "";
