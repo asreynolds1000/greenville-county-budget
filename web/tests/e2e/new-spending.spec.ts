@@ -74,7 +74,7 @@ test("a chart label goes away when the reader scrolls", async ({ page }) => {
   const point = page.locator(".story [data-tip]:visible").first();
   await point.scrollIntoViewIfNeeded();
   await page.waitForTimeout(100);
-  await point.focus();
+  await point.dispatchEvent("pointermove", { clientX: 100, clientY: 300 });
   await expect(page.locator("#tip")).toHaveCSS("opacity", "1");
   await page.evaluate(() => scrollBy(0, 300));
   await expect(page.locator("#tip")).toHaveCSS("opacity", "0");
@@ -87,4 +87,42 @@ test("the opened tables and source lists are accessible on a phone", async ({ pa
   await page.evaluate(() => document.querySelectorAll("details").forEach((el) => { el.open = true; }));
   const { violations } = await new AxeBuilder({ page }).include("main").analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);
+});
+
+test("tabbing to a chart point off the screen shows its label", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(PATH);
+  await expect(page.locator(".story .wait").first()).toBeAttached();
+  for (let i = 0; i < 60; i += 1) {
+    await page.keyboard.press("Tab");
+    if (await page.evaluate(() => document.activeElement?.hasAttribute("data-tip"))) break;
+  }
+  await page.waitForTimeout(300);
+  const text = await page.evaluate(() => (document.activeElement as HTMLElement).dataset.tip);
+  expect(text).toBeTruthy();
+  await expect(page.locator("#tip")).toHaveCSS("opacity", "1");
+  await expect(page.locator("#tip")).toHaveText(text!);
+});
+
+test("the slider keeps the reader's guess after the Back button", async ({ page }) => {
+  await page.goto(PATH);
+  await page.locator("#gs").fill("80");
+  await page.goto("/about/");
+  await page.goBack();
+  const value = await page.locator("#gs").inputValue();
+  await expect(page.locator("#go")).toHaveText(`${value}¢`);
+});
+
+test("printed charts keep their colors and tables keep their titles", async ({ page }) => {
+  await page.goto(PATH);
+  await page.emulateMedia({ media: "print" });
+  await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
+  await expect(page.locator(".story .pen i").first()).toHaveCSS("print-color-adjust", "exact");
+  for (const summary of await page.locator(".story details > summary").all()) await expect(summary).toBeVisible();
+});
+
+test("charts stay visible in high-contrast mode", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto(PATH);
+  await expect(page.locator(".story .box").first()).toHaveCSS("forced-color-adjust", "none");
 });

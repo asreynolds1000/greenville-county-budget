@@ -49,6 +49,11 @@ export function StoryMotion() {
       answer.textContent = `${compare}Going by the prices families pay, about ${ANSWER}¢ was left. A county pays different prices, and we'll get to those.`;
     };
 
+    // The Back button, or a reader quicker than this script, can leave the slider already moved.
+    if (input.value !== input.defaultValue) {
+      moved = true;
+      reset(Number(input.value));
+    }
     input.addEventListener("input", () => {
       moved = true;
       reset(Number(input.value));
@@ -100,19 +105,29 @@ export function StoryMotion() {
     addEventListener("afterprint", () => opened.forEach((el) => { el.open = false; }), { signal });
 
     const hide = () => { box.style.opacity = "0"; };
-    addEventListener("scroll", hide, { signal, passive: true });
     addEventListener("keydown", (event) => { if (event.key === "Escape") hide(); }, { signal });
+    const place = (el: HTMLElement, x: number, y: number) => {
+      box.textContent = el.dataset.tip ?? "";
+      box.style.opacity = "1";
+      box.style.left = `${Math.max(8, Math.min(x + 12, innerWidth - box.offsetWidth - 8))}px`;
+      box.style.top = `${Math.max(8, y - box.offsetHeight - 12)}px`;
+    };
+    const placeAt = (el: HTMLElement) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > innerHeight) return hide();
+      place(el, rect.left, rect.top);
+    };
+    // Tabbing to a point scrolls the page to it, so its label follows. Any other label goes away.
+    addEventListener("scroll", () => {
+      const focused = root.querySelector<HTMLElement>("[data-tip]:focus-visible");
+      if (focused) placeAt(focused);
+      else hide();
+    }, { signal, passive: true });
     root.querySelectorAll<HTMLElement>("[data-tip]").forEach((el) => {
-      const place = (x: number, y: number) => {
-        box.textContent = el.dataset.tip ?? "";
-        box.style.opacity = "1";
-        box.style.left = `${Math.max(8, Math.min(x + 12, innerWidth - box.offsetWidth - 8))}px`;
-        box.style.top = `${Math.max(8, y - box.offsetHeight - 12)}px`;
-      };
-      el.addEventListener("pointermove", (event) => place(event.clientX, event.clientY), { signal });
+      el.addEventListener("pointermove", (event) => place(el, event.clientX, event.clientY), { signal });
       el.addEventListener("focus", () => {
         const rect = el.getBoundingClientRect();
-        place(rect.left, rect.top);
+        place(el, rect.left, rect.top);
       }, { signal });
       el.addEventListener("pointerleave", hide, { signal });
       el.addEventListener("blur", hide, { signal });
