@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description:
     "A comparison of Greenville County's audited spending on everyday services in FY2006 and FY2026, with estimates of how much of the increase reflects higher prices and a larger population.",
   alternates: { canonical: "/new-spending/" },
-  // A draft behind a password (server/storyGate.js). Nothing on the site links to it.
+  // A draft shared by link for comment. Nothing on the site links to it.
   robots: { index: false, follow: false },
 };
 
