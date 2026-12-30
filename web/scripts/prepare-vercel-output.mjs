@@ -8,7 +8,7 @@ await readFile(new URL("out/index.html", web)); // Fail before removing any prev
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await cp(new URL("out/", web), new URL("static/", output), { recursive: true });
-// Prebuilt deploys also skip the password check on this draft (server/storyGate.mjs), so leave it out.
+// Prebuilt deploys also skip the password check on this draft (server/storyGate.js), so leave it out.
 await rm(new URL("static/new-spending/", output), { recursive: true, force: true });
 await rm(new URL("static/new-spending.txt", output), { force: true });
 const fn = new URL("functions/api/property-record.func/", output);
