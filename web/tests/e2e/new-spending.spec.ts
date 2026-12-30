@@ -32,12 +32,18 @@ test("the slider shows the answer and claims a guess only when the reader made o
   await expect(answer).toHaveText(/^That's 57¢ less than you guessed/);
 });
 
-test("the slider and charts work after arriving from the home page", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: /Where did all the new spending go/ }).click();
-  await page.waitForURL(PATH);
-  await page.getByRole("button", { name: "Show the answer" }).click();
-  await expect(page.locator("#ans")).toHaveText(/about 13¢ was left/);
+test("no other page points readers to the draft", async ({ page, request }) => {
+  for (const path of ["/", "/about/"]) {
+    await page.goto(path);
+    await expect(page.locator('a[href*="new-spending"]')).toHaveCount(0);
+  }
+  for (const path of ["/sitemap.xml", "/llms.txt"]) {
+    const response = await request.get(path);
+    expect(response.ok()).toBe(true);
+    expect(await response.text()).not.toContain("new-spending");
+  }
+  await page.goto(PATH);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
 
 test("every chart appears on a short, zoomed screen", async ({ page }) => {

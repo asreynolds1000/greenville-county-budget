@@ -10,12 +10,16 @@ const PAGE = "/new-spending/";
 const COOKIE = "new_spending_access";
 const THIRTY_DAYS = 60 * 60 * 24 * 30;
 
-const normalise = (value: string) => value.trim().toLowerCase();
-const tokenFor = (password: string) => createHmac("sha256", normalise(password)).update(PAGE).digest("hex");
-const same = (a: string, b: string) =>
+/** @param {string} value */
+const normalise = (value) => value.trim().toLowerCase();
+/** @param {string} password */
+const tokenFor = (password) => createHmac("sha256", normalise(password)).update(PAGE).digest("hex");
+/** @param {string} a @param {string} b */
+const same = (a, b) =>
   timingSafeEqual(createHash("sha256").update(a).digest(), createHash("sha256").update(b).digest());
 
-function cookieValue(request: Request) {
+/** @param {Request} request */
+function cookieValue(request) {
   for (const part of (request.headers.get("cookie") ?? "").split(";")) {
     const [name, ...rest] = part.trim().split("=");
     if (name === COOKIE) return rest.join("=");
@@ -23,7 +27,8 @@ function cookieValue(request: Request) {
   return "";
 }
 
-function form(status: number, message = "") {
+/** @param {number} status */
+function form(status, message = "") {
   const error = message ? `<p id="error" role="alert">${message}</p>` : "";
   const described = message ? ' aria-invalid="true" aria-describedby="error"' : "";
   return new Response(
@@ -70,7 +75,8 @@ ${error}
   );
 }
 
-export default async function storyGate(request: Request): Promise<Response> {
+/** @param {Request} request @returns {Promise<Response>} */
+export default async function storyGate(request) {
   const password = process.env.NEW_SPENDING_PASSWORD ?? "";
   if (!normalise(password)) {
     console.error("NEW_SPENDING_PASSWORD is not set, so /new-spending/ is closed.");

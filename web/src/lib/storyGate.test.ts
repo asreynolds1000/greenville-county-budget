@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import vercel from "../../vercel.json";
-import storyGate from "../../server/storyGate";
+import storyGate from "../../server/storyGate.mjs";
 
 const URL_ = "https://example.test/new-spending/";
 const post = (password: string) =>
@@ -18,7 +18,7 @@ describe("the password check on /new-spending/", () => {
 
   it("covers the page and its exported data files", () => {
     expect(vercel.proxy).toEqual({
-      entrypoint: "server/storyGate.ts",
+      entrypoint: "server/storyGate.mjs",
       matcher: ["/new-spending", "/new-spending.:ext", "/new-spending/:path*"],
     });
   });
